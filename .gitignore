@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Données, bases locales et modèles (jamais dans Git)
+data/*
+!data/.gitkeep
+*.parquet
+*.duckdb
+*.csv.gz
+*.joblib
+*.pkl
