@@ -24,3 +24,8 @@ Les versions des paquets sont fixées dans `requirements.txt` (DuckDB, pandas, P
 ## Données
 
 Les données ne sont pas dans le dépôt. Il faut télécharger le fichier `accepted_2007_to_2018Q4.csv.gz` (375 Mo compressé, environ 1,6 Go décompressé) depuis [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club), le placer dans `data/raw/`, puis vérifier son empreinte SHA-256 avec la valeur indiquée dans [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md), qui précise aussi la source et la licence.
+
+## Licences
+
+- Code : licence MIT (voir le fichier [`LICENSE`](LICENSE)).
+- Données : le jeu de données Lending Club est publié sur Kaggle sous la licence CC0 1.0 (domaine public), d'après la page du jeu de données. Il n'est pas redistribué dans ce dépôt. Détails dans [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md).
