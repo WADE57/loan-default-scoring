@@ -80,3 +80,32 @@ Ces points guideront les documents de méthode, qui restent à rédiger :
 - Les colonnes `sec_app_*` et `*_joint` ne concernent que les demandes à deux emprunteurs ; leur usage éventuel est à décider.
 - Pour les délais depuis un incident (`mths_since_*`), une valeur vide signifie souvent que l'événement ne s'est jamais produit. Le traitement de ces valeurs est à décider.
 - La règle de maturité et la période de développement seront fixées avant d'examiner les statuts, en utilisant la date de photographie ci-dessus.
+
+## Disponibilité des variables selon l'année d'émission
+
+Certaines colonnes n'existent que pour les prêts récents : la plateforme a ajouté des informations au fil du temps. Le script suivant mesure, par année d'émission, la part de valeurs vides des colonnes dont ce taux varie de plus de 20 points :
+
+```bash
+python src/loan_scoring/audit_availability.py
+```
+
+Il ne regarde ni le statut des prêts ni aucun taux de défaut. Résultats principaux (part de valeurs vides, en %) :
+
+| Groupe | 2007 à 2011 | 2012 | 2013 | 2014 | 2015 | 2016 à 2018 |
+|---|---|---|---|---|---|---|
+| Bilan de crédit détaillé (34 colonnes dont `tot_cur_bal`, `mort_acc`, `num_sats`, `bc_util`, `total_bc_limit`) | 100 | 14 à 54 | 0 à 12 | 0 à 12 | 0 à 12 | 0 à 12 |
+| Quatorze colonnes récentes (`open_acc_6m`, `open_il_12m`, `all_util`, `inq_fi`, `inq_last_12m`…) | 100 | 100 | 100 | 100 | 95 à 96 | 0 à 16 |
+| `desc` (texte libre) | 0 à 41 | 39 | 64 | 94 | 100 | 100 |
+
+Autres constats :
+
+- `pub_rec_bankruptcies` est vide à 97 % en 2007 et à 33 % en 2008, puis renseignée ensuite.
+- `collections_12_mths_ex_med` et `chargeoff_within_12_mths` sont vides à 24 % en 2007, puis renseignées ensuite.
+- `mths_since_last_delinq`, `mths_since_last_record`, `mths_since_last_major_derog`, `mths_since_recent_bc_dlq` et `mths_since_recent_revol_delinq` restent vides pour une grande part des prêts (de 47 % à 97 % entre 2012 et 2018 selon la colonne) : elles ne sont renseignées que lorsque l'événement s'est produit.
+- `next_pymnt_d` varie fortement d'une année à l'autre (100 % de vides de 2011 à 2013, 11 % en 2018). Cela concorde avec son classement parmi les variables interdites : elle dépend de l'état du prêt après l'octroi.
+
+Conséquences pour le choix de la période d'étude, à fixer dans la définition de la cible :
+
+- Le bilan de crédit détaillé n'est exploitable qu'à partir de 2013.
+- Les quatorze colonnes récentes n'existent pas avant 2016 : elles ne peuvent pas servir à un modèle appris sur des prêts plus anciens.
+- Cette contrainte s'ajoute à la règle de maturité : à la date de photographie (avril 2019), les prêts à 36 mois émis après avril 2016 ne sont pas terminés.
