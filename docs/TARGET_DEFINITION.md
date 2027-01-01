@@ -53,3 +53,31 @@ Le taux de défaut de la période de test n'est jamais examiné avant l'évaluat
 - Seuls les prêts acceptés sont observés : on ignore ce qu'auraient donné les demandes refusées, donc les conclusions valent pour la population des prêts accordés.
 - La fenêtre est courte (environ trois ans) et limitée aux prêts à 36 mois.
 - Les critères d'octroi de la plateforme ont pu changer sur la période : un modèle appris sur le début peut être moins bon sur la fin, ce que le découpage dans le temps mesure justement.
+
+## 8. Résultat de la règle de maturité
+
+Appliquée le 2027-01-01 avec `src/loan_scoring/audit_maturity.py`. Les statuts finaux et le seuil de 99 % sont écrits dans le script, fixés avant le calcul.
+
+- **Statuts finaux** : `Fully Paid`, `Charged Off`, `Default`, ainsi que les deux statuts `Does not meet the credit policy. Status:Fully Paid` et `Does not meet the credit policy. Status:Charged Off`.
+- **Statuts non finaux** : `Current`, `In Grace Period`, `Late (16-30 days)`, `Late (31-120 days)`.
+
+Résultat :
+
+- Tous les mois d'émission de janvier 2013 à janvier 2016 ont au moins 99 % de statuts finaux (99,37 % pour janvier 2016).
+- Février 2016 passe sous le seuil (98,44 %), puis la part diminue vite : 87,18 % en mars 2016, 54,87 % en décembre 2016.
+- **La fenêtre d'étude va donc de janvier 2013 à janvier 2016 inclus**, soit 37 mois d'émission.
+
+## 9. Découpage retenu
+
+Appliqué à la fenêtre ci-dessus, selon la section 5 :
+
+| Période | Mois d'émission | Prêts à 36 mois, tous statuts |
+|---|---|---|
+| Apprentissage | 2013-01 à 2015-01 (25 mois) | 286 624 |
+| Validation | 2015-02 à 2015-07 (6 mois) | 128 025 |
+| Test | 2015-08 à 2016-01 (6 mois) | 154 191 |
+| Total | 37 mois | 568 840 |
+
+Ces effectifs comptent tous les prêts à 36 mois de la fenêtre, avant le retrait des prêts sans statut final.
+
+Point d'attention : dans les derniers mois de la fenêtre, jusqu'à 0,63 % des prêts (janvier 2016) n'ont pas de statut final. Ils seront retirés de la cible, mais une partie d'entre eux peut encore finir en perte. Le taux de perte mesuré sur les derniers mois, donc en partie sur la période de test, pourrait être légèrement sous-estimé.
